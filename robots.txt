@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://eyashsharma.com/sitemap.xml
