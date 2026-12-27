@@ -64,7 +64,6 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 /* brief page */
-.acts{display:flex;flex-wrap:wrap;gap:12px}#done .btn{font:500 16px Geist,Arial,sans-serif;cursor:pointer}#done button.btn{background:none;color:var(--ink)}#done .btn:hover{background:var(--mint);color:var(--bg)}#bye a:not(.btn){text-decoration:underline}
 .lead h1{font-size:clamp(38px,5vw,68px)}
 .c9{grid-column:span 9}
 .cell>p{margin-top:14px;max-width:46ch;color:var(--soft);font-size:17px}
@@ -163,8 +162,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 </main>
 <script>
 {
-// The web address of the Google script that saves each brief. While it is empty, the last step opens an email with the answers instead.
-const SEND_TO='';
+// The Google script that saves each brief in Yash's own Sheet and Drive. It only takes briefs in, it never gives any out.
+const SEND_TO='https://script.google.com/macros/s/AKfycbxKEdWh8M1eMVYWMAmnDw6d8HoYm2gKVzacKs7fDsbm3C-1TA-BXxrpZowFTD0mHeFOVw/exec';
 
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const DOCS='.pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg,.webp',PICS='.png,.jpg,.jpeg,.webp,.svg,.pdf';
@@ -228,7 +227,6 @@ const STEPS=[
  {k:'extra',l:'Anything else I should know?',t:'area'},
  {k:'agree',t:'agree',need:1,l:'Yash Sharma can store these details and files privately to plan and make my content. I can ask for them to be deleted at hello@eyashsharma.com.'}]]
 ];
-const LAST=SEND_TO?'Send brief':'Email my brief';
 const ALL=STEPS.flatMap(s=>s[2].map(f=>Object.assign(f,{month:s[3]}))),KEY='reels-brief',files={};
 let S={},at=0,sending=false;
 const hot=self.claude?.hot;
@@ -244,7 +242,7 @@ pick:f=>`<select id="${f.k}" data-k="${f.k}"><option value="">Choose one</option
 cards:f=>`<div class="cards">${f.o.map(([v,t,p,d],i)=>`<label><input type="radio" name="${f.k}" id="${f.k}-${i}" data-k="${f.k}" value="${esc(v)}"${S[f.k]===v?' checked':''}><b>${esc(t)}</b><strong>${esc(p)}</strong><span>${esc(d)}</span></label>`).join('')}</div>`,
 chips:f=>`<div class="chips">${f.o.map((o,i)=>box(f,o,i,(S[f.k]||[]).includes(o))).join('')}</div>`,
 many:f=>`<details class="drop"><summary aria-label="${esc(f.l)}"><span data-sum="${f.k}"></span></summary><div>${f.o.map((o,i)=>box(f,o,i,(S[f.k]||[]).includes(o))).join('')}</div></details>`,
-file:f=>!SEND_TO?'<p class="note">You can attach this to the email in the last step.</p>':`<div class="file"><span data-name="${f.k}">Choose a file</span><em>Up to ${EACH} MB</em><input type="file" id="${f.k}" data-file="${f.k}" accept="${f.a}" aria-label="${esc(f.l)}"></div><button type="button" class="link" data-drop="${f.k}" hidden>Remove file</button>`,
+file:f=>`<div class="file"><span data-name="${f.k}">Choose a file</span><em>Up to ${EACH} MB</em><input type="file" id="${f.k}" data-file="${f.k}" accept="${f.a}" aria-label="${esc(f.l)}"></div><button type="button" class="link" data-drop="${f.k}" hidden>Remove file</button>`,
 cols:()=>`<div class="cols" id="cols"></div><button type="button" class="link" id="grab" hidden>Pick colours from my logo</button>`,
 rivals:()=>[0,1,2,3,4].map(i=>`<div class="pair">${['Name','@handle'].map((p,j)=>`<input data-rival="${i}-${j}" id="rival-${i}-${j}" maxlength="200" placeholder="${p}" aria-label="Competitor ${i+1}: ${p}" value="${esc(S.rivals?.[i]?.[j]||'')}">`).join('')}</div>`).join(''),
 plats:f=>f.o.map((o,i)=>{const on=S.platforms&&o in S.platforms;return`<div class="plat"><label><input type="checkbox" id="plat-${i}" data-plat="${esc(o)}"${on?' checked':''}>${esc(o)}</label><div${on?'':' hidden'}><input id="handle-${i}" data-handle="${esc(o)}" maxlength="200" aria-label="${esc(o)} handle, link or number" placeholder="Handle, link or number" value="${esc(S.platforms?.[o]||'')}"></div></div>`}).join('')
@@ -275,7 +273,7 @@ const check=n=>{let first;for(const f of STEPS[n][2]){const m=fault(f);show(f,m)
 const mine=i=>!STEPS[i][3]||S.plan===MONTH,next=n=>{while(++n<STEPS.length&&!mine(n));return n},prev=n=>{while(--n>0&&!mine(n));return n};
 const count=()=>{const l=STEPS.map((_,i)=>i).filter(mine),k=l.indexOf(at)+1;$('count').textContent=S.plan?`Step ${k} of ${l.length}`:'First question';$('bar').style.width=(S.plan?k/l.length:.04)*100+'%';document.querySelectorAll('#nav li').forEach((e,i)=>e.hidden=!mine(i))};
 const go=(n,move=true)=>{at=n;document.querySelectorAll('.step').forEach((e,i)=>e.hidden=i!==n);
- count();$('back').hidden=!n;$('next').textContent=n===STEPS.length-1?LAST:'Next';$('msg').textContent='';
+ count();$('back').hidden=!n;$('next').textContent=n===STEPS.length-1?'Send brief':'Next';$('msg').textContent='';
  document.querySelectorAll('#nav button').forEach((b,i)=>{i===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');b.classList.toggle('ok',i<n)});
  if(move){$('brief').scrollIntoView();document.querySelectorAll('.step h3')[n].focus({preventScroll:true})}keep()};
 // Going forward checks every step on the way, so a must-have answer can't be skipped.
@@ -329,17 +327,6 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(sending)retu
  if(at<STEPS.length-1){if(check(at))go(next(at));return}
  for(let i=0;i<STEPS.length;i=next(i))if(!check(i)){if(i!==at){go(i);check(i)}return}
  const mail='<a href="mailto:hello@eyashsharma.com">hello@eyashsharma.com</a>';
- if(!SEND_TO){
-  const a=answers(),text=ALL.filter(f=>a[f.k]&&f.k!=='agree').map(f=>`${f.l}: ${a[f.k]}`).join('\n\n'),head='mailto:hello@eyashsharma.com?subject='+encodeURIComponent('Brief from '+S.person.trim())+'&body=';
-  const copy=()=>navigator.clipboard.writeText(text).then(()=>true,()=>false),copied=await copy(),full=head+encodeURIComponent(text);
-  // long answers don't fit in an email link, so they are pasted instead
-  const link=full.length<1900?full:head+encodeURIComponent('Paste your answers here.');
-  $('form').hidden=true;$('nav').hidden=true;$('done').hidden=false;$('month').hidden=S.plan!==MONTH;
-  $('done').firstElementChild.textContent='One last thing: send the email.';
-  $('bye').innerHTML=`Your email app should open now. ${copied?'Your answers are copied too, so you can paste them if the email is empty.':''} Attach your logo and other files, then send it to ${mail}.<span class="acts" style="margin-top:20px"><a class="btn full" id="open">Open the email</a><button type="button" class="btn" id="copy">Copy my answers</button><button type="button" class="btn" id="edit">Change my answers</button></span>`;
-  $('open').href=link;$('copy').onclick=async()=>$('copy').textContent=await copy()?'Copied':'Copying is blocked here';
-  $('edit').onclick=()=>{$('form').hidden=$('nav').hidden=false;$('done').hidden=true;go(0)};
-  $('brief').scrollIntoView();$('done').firstElementChild.focus({preventScroll:true});location.href=link;return}
  sending=true;$('next').disabled=$('back').disabled=true;$('next').textContent='Sending';$('msg').textContent='';
  try{
   S.id??=newId();keep();
@@ -349,7 +336,7 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(sending)retu
   const j=await r.json();if(!j.ok)throw Error(j.error);
   const to=S.email.trim(),monthly=S.plan===MONTH;S={};for(const k in files)delete files[k];try{localStorage.removeItem(KEY)}catch{}hot?.snapshot?.(()=>({}));
   $('month').hidden=!monthly;$('form').hidden=true;$('nav').hidden=true;$('done').hidden=false;$('bye').textContent=`I’ll read it and write to you at ${to}.`;$('brief').scrollIntoView();$('done').firstElementChild.focus({preventScroll:true})
- }catch(x){$('msg').innerHTML=x.message==='full'?`The form has taken all it can today. Please try tomorrow, or write to ${mail}.`:`Your brief didn’t go through. Your answers are still here, so please try again, or write to ${mail}.`;$('next').textContent=LAST}
+ }catch(x){$('msg').innerHTML=x.message==='full'?`The form has taken all it can today. Please try tomorrow, or write to ${mail}.`:`Your brief didn’t go through. Your answers are still here, so please try again, or write to ${mail}.`;$('next').textContent='Send brief'}
  sending=false;$('next').disabled=$('back').disabled=false});
 
 // The month: every second day has a post or a reel, in turns.
