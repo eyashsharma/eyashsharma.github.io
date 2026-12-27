@@ -68,8 +68,6 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 .lead h1{font-size:clamp(38px,5vw,68px)}
 .c9{grid-column:span 9}
 .cell>p{margin-top:14px;max-width:46ch;color:var(--soft);font-size:17px}
-.need li{padding:12px 0;border-bottom:1px solid var(--rule);list-style:none}
-.need li:last-child{border:0}.need ul{margin-top:14px}.need h3{font-size:22px}
 /* form */
 .steps{padding:0}
 .steps ol{margin:0;padding:0;list-style:none;position:sticky;top:61px}
@@ -100,6 +98,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 .chips input,.seg input,.file input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .chips label:has(:checked),.seg label:has(:checked){border-color:var(--mint);color:var(--mint);background:var(--up)}
 .chips label:has(:focus-visible),.seg label:has(:focus-visible),.file:has(:focus-visible){outline:2px solid var(--mint);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.cards label{position:relative;display:flex;flex-direction:column;padding:24px;border:1px solid #6d6250;cursor:pointer}.cards label:hover{background:var(--up)}.cards input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.cards b{font-weight:500;font-size:19px}.cards strong{margin:14px 0 12px;font-weight:600;font-size:clamp(24px,2.3vw,32px);letter-spacing:-.035em;line-height:1.1}.cards span{color:var(--soft)}.cards label:has(:checked){border-color:var(--mint);background:var(--up);box-shadow:inset 0 0 0 1px var(--mint)}.cards label:has(:checked) strong{color:var(--mint)}.cards label:has(:focus-visible){outline:2px solid var(--mint);outline-offset:2px}
 .seg{display:flex;margin-bottom:10px}.seg label{flex:1;justify-content:center;text-align:center;padding:6px 10px}.seg label+label{margin-left:-1px}.seg label:has(:checked){z-index:1}
 .note{padding:13px 14px;border:1px dashed #6d6250;color:var(--soft)}
 .drop{position:relative}.drop>summary{display:flex;justify-content:space-between;gap:12px;list-style:none;cursor:pointer}
@@ -133,7 +133,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 [hidden]{display:none!important}
 @media(max-width:860px){.c9{grid-column:span 12}.c3.steps{display:none}.go p{margin-left:0;width:100%}}
 @media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.f.half{grid-column:1/-1}.pair{gap:6px}.top .hide{display:none}}
-@media(max-width:560px){#days{grid-template-columns:repeat(3,minmax(0,1fr))}#days li{min-height:92px}}
+@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}.cards label{padding:20px}#days{grid-template-columns:repeat(3,minmax(0,1fr))}#days li{min-height:92px}}
 </style>
 </head>
 <body>
@@ -143,11 +143,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 </nav></header>
 <main class="frame">
 <section class="row plus"><i></i>
-  <div class="cell c12 lead"><h1>Tell me about your brand.</h1><p>Eight short steps. Fill in what you have and leave the rest.</p></div>
-</section>
-<section class="row plus"><i></i>
-  <div class="cell c6 need"><h3>Keep these ready</h3><ul><li>Logo file</li><li>Brand guidelines: colours, fonts, patterns</li><li>Pitch deck</li><li>Company registration certificate, if registered</li><li>List of products or services, with prices</li><li>Handles of 3 to 5 competitors</li></ul></div>
-  <div class="cell c6 need"><h3>Don’t have these? I’ll suggest them with AI</h3><ul><li>Company name</li><li>Tagline</li><li>Logo</li><li>Brand colours</li></ul></div>
+  <div class="cell c12 lead"><h1>Tell me about your brand.</h1><p>Fill in what you have. If you don’t have a logo, tagline or colours yet, I’ll suggest them.</p></div>
 </section>
 <section class="row plus" id="brief"><i></i>
   <div class="cell c3 steps"><ol id="nav"></ol></div>
@@ -175,10 +171,14 @@ const DOCS='.pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg,.webp',PICS='.png,.jpg,.j
 const MB=1048576,EACH=8,TOTAL=20;
 // t: text, area, pick (dropdown), chips (checkboxes), many (dropdown with checkboxes), file, cols, rivals, plats
 // ai: the person can choose "suggest with AI" instead. half: takes half the width. need: must be filled.
+// A step that ends in 1 is only for people who hand over their page. A single reel needs four short steps.
+const MONTH='Run my page for a month, ₹11,000',ONE='A single reel or post';
 const STEPS=[
-['Business','Start with the basics. Only a few answers are a must, the rest help me do better work.',[
- {k:'service',l:'What do you need?',t:'chips',o:['Reels','Social media handled','Brand identity'],need:1},
- {k:'plan',l:'Which plan?',t:'pick',o:['Monthly package, ₹11,000','Single reel, ₹1,500','Urgent reel in 24 hours, ₹2,200','Same-day reel in 6 hours, ₹3,000','Single post, ₹500','Urgent post, same day, ₹800','Not sure yet'],h:'Urgent work is taken only if a slot is free.'},
+['What you need','Choose one. The next steps depend on it.',[
+ {k:'plan',l:'What should I do for you?',t:'cards',need:1,o:[[MONTH,'Run my whole page','₹11,000 for a month','You give me the page and forget about it. I plan, script, shoot, edit and post everything.'],[ONE,'Make a reel or post','From ₹500','You run your page yourself. I make only what you order.']]},
+ {k:'kind',l:'Which one?',t:'pick',need:1,if:['plan',ONE],o:['Single reel, ₹1,500','Urgent reel in 24 hours, ₹2,200','Same-day reel in 6 hours, ₹3,000','Single post, ₹500','Urgent post, same day, ₹800'],h:'Urgent work is taken only if a slot is free.'},
+ {k:'idea',l:'What should it be about?',t:'area',need:1,if:['plan',ONE]}]],
+['Business','The basics, so I know who I’m working for.',[
  {k:'person',l:'Your name',t:'text',half:1,need:1,auto:'name'},
  {k:'email',l:'Business email',t:'text',type:'email',half:1,need:1,auto:'email'},
  {k:'phone',l:'Phone',t:'text',type:'tel',half:1,need:1,auto:'tel',ph:'+91'},
@@ -203,33 +203,33 @@ const STEPS=[
  {k:'mission',l:'Mission',t:'area',half:1,h:'What you do every day to get there.'},
  {k:'values',l:'Core values',t:'chips',o:['Quality','Honesty','Innovation','Customer first','Affordability','Sustainability','Community','Tradition','Speed','Craft']},
  {k:'tone',l:'Tone of voice',t:'chips',o:['Friendly','Professional','Funny','Bold','Calm','Inspiring','Educational','Luxury','Emotional','Straightforward']},
- {k:'personality',l:'Brand personality',t:'chips',o:['Youthful','Trustworthy','Playful','Premium','Rebellious','Caring','Expert','Adventurous','Down to earth','Creative']}]],
+ {k:'personality',l:'Brand personality',t:'chips',o:['Youthful','Trustworthy','Playful','Premium','Rebellious','Caring','Expert','Adventurous','Down to earth','Creative']}],1],
 ['Products','What should people buy, book or ask for?',[
  {k:'products',l:'Products or services',t:'area',h:'One per line, with a short description.'},
  {k:'usp',l:'What makes you different?',t:'area'},
  {k:'offers',l:'Your prices or offers',t:'area'},
  {k:'pains',l:'Customer problems you solve',t:'area'},
- {k:'launches',l:'Upcoming launches or campaigns',t:'area'}]],
+ {k:'launches',l:'Upcoming launches or campaigns',t:'area'}],1],
 ['Audience','Who should stop scrolling when they see you?',[
  {k:'age',l:'Age range',t:'many',half:1,o:['13 to 17','18 to 24','25 to 34','35 to 44','45 to 54','55 and above']},
  {k:'income',l:'Income or occupation',t:'many',half:1,o:['Students','Salaried professionals','Business owners','Freelancers','Homemakers','Government employees','Farmers','Retired people','Lower income','Middle income','Upper middle income','High income']},
  {k:'gender',l:'Gender',t:'chips',o:['Women','Men','Non-binary people','Everyone']},
  {k:'interests',l:'Key interests',t:'many',o:['Food','Fashion','Beauty','Fitness','Technology','Gaming','Travel','Movies and music','Cricket and sports','Business and finance','Education','Parenting','Home and decor','Cars and bikes','Spirituality','Art and design']},
- {k:'found',l:'How do customers find you now?',t:'chips',o:['Instagram','Facebook','YouTube','Google search','Google Maps','WhatsApp','Word of mouth','Walk-ins','Ads','Marketplaces','Events']}]],
+ {k:'found',l:'How do customers find you now?',t:'chips',o:['Instagram','Facebook','YouTube','Google search','Google Maps','WhatsApp','Word of mouth','Walk-ins','Ads','Marketplaces','Events']}],1],
 ['Competitors','Who are you up against, and whose content do you like?',[
  {k:'rivals',l:'Top 3 to 5 competitors',t:'rivals'},
  {k:'inspiration',l:'Brands whose social media you admire',t:'area'},
- {k:'opinion',l:'What do you like or dislike about their content?',t:'area'}]],
+ {k:'opinion',l:'What do you like or dislike about their content?',t:'area'}],1],
 ['Goals','What would make this worth it for you?',[
  {k:'goals',l:'Main goals with social media',t:'chips',o:['More followers','More sales','More leads','Brand awareness','Website visits','Store visits','Build a community','Launch a product','Customer support']},
- {k:'target',l:'A goal we can measure',t:'text',ph:'10k followers, or 500 leads a month'}]],
-['Platforms','Choose the ones you want me to manage.',[
- {k:'platforms',l:'Platforms',t:'plats',o:['Instagram','Facebook','LinkedIn','YouTube','X (Twitter)','WhatsApp Business'],h:'Please don’t send passwords. After we talk, I’ll tell you how to give me access without one.'},
+ {k:'target',l:'A goal we can measure',t:'text',ph:'10k followers, or 500 leads a month'}],1],
+['Last details','Almost done.',[
+ {k:'platforms',l:'Which pages should I run?',t:'plats',if:['plan',MONTH],o:['Instagram','Facebook','LinkedIn','YouTube','X (Twitter)','WhatsApp Business'],h:'Please don’t send passwords. I’ll tell you how to give me access without one. Your page always stays yours.'},
  {k:'extra',l:'Anything else I should know?',t:'area'},
  {k:'agree',t:'agree',need:1,l:'Yash Sharma can store these details and files privately to plan and make my content. I can ask for them to be deleted at hello@eyashsharma.com.'}]]
 ];
 const LAST=SEND_TO?'Send brief':'Email my brief';
-const ALL=STEPS.flatMap(s=>s[2]),KEY='reels-brief',files={};
+const ALL=STEPS.flatMap(s=>s[2].map(f=>Object.assign(f,{month:s[3]}))),KEY='reels-brief',files={};
 let S={},at=0,sending=false;
 const hot=self.claude?.hot;
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
@@ -241,6 +241,7 @@ const body={
 text:f=>`<input id="${f.k}" data-k="${f.k}" type="${f.type||'text'}" maxlength="300" value="${esc(S[f.k]||'')}"${f.auto?` autocomplete="${f.auto}"`:''}${f.mode?` inputmode="${f.mode}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''}>`,
 area:f=>`<textarea id="${f.k}" data-k="${f.k}" maxlength="4000">${esc(S[f.k]||'')}</textarea>`,
 pick:f=>`<select id="${f.k}" data-k="${f.k}"><option value="">Choose one</option>${f.o.map(o=>`<option${S[f.k]===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`,
+cards:f=>`<div class="cards">${f.o.map(([v,t,p,d],i)=>`<label><input type="radio" name="${f.k}" id="${f.k}-${i}" data-k="${f.k}" value="${esc(v)}"${S[f.k]===v?' checked':''}><b>${esc(t)}</b><strong>${esc(p)}</strong><span>${esc(d)}</span></label>`).join('')}</div>`,
 chips:f=>`<div class="chips">${f.o.map((o,i)=>box(f,o,i,(S[f.k]||[]).includes(o))).join('')}</div>`,
 many:f=>`<details class="drop"><summary aria-label="${esc(f.l)}"><span data-sum="${f.k}"></span></summary><div>${f.o.map((o,i)=>box(f,o,i,(S[f.k]||[]).includes(o))).join('')}</div></details>`,
 file:f=>!SEND_TO?'<p class="note">You can attach this to the email in the last step.</p>':`<div class="file"><span data-name="${f.k}">Choose a file</span><em>Up to ${EACH} MB</em><input type="file" id="${f.k}" data-file="${f.k}" accept="${f.a}" aria-label="${esc(f.l)}"></div><button type="button" class="link" data-drop="${f.k}" hidden>Remove file</button>`,
@@ -261,24 +262,27 @@ const sums=()=>document.querySelectorAll('[data-sum]').forEach(e=>{const v=S[e.d
 const ifs=()=>ALL.forEach(f=>{if(f.if)wrap(f.k).hidden=S[f.if[0]]!==f.if[1]});
 const drawCols=()=>{const v=S.colours||[];$('cols').innerHTML=v.map((c,i)=>`<span class="sw"><input type="color" id="col-${i}" data-col="${i}" value="${esc(c)}" aria-label="Colour ${i+1}"><code>${esc(c)}</code><button type="button" data-uncol="${i}" aria-label="Remove colour ${i+1}">×</button></span>`).join('')+(v.length<6?'<button type="button" class="link" id="addcol">Add a colour</button>':'')};
 const fault=f=>{
+ if(f.if&&S[f.if[0]]!==f.if[1])return'';
  const v=S[f.k];
  if(f.k==='agree')return $('agree').checked?'':'Please tick this so I can keep your brief.';
- if(f.need&&!S[f.k+'_ai']&&!(Array.isArray(v)?v.length:String(v||'').trim()))return f.t==='chips'?'Choose at least one.':f.t==='pick'?'Choose one.':f.ai?'Write the name, or choose the AI option.':'Please fill this in.';
+ if(f.need&&!S[f.k+'_ai']&&!(Array.isArray(v)?v.length:String(v||'').trim()))return f.t==='chips'?'Choose at least one.':f.t==='pick'||f.t==='cards'?'Choose one.':f.ai?'Write the name, or choose the AI option.':'Please fill this in.';
  if(f.k==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()))return'This email doesn’t look right.';
  if(f.k==='phone'&&v.replace(/\D/g,'').length<8)return'This number looks too short.';
  if(f.k==='year'&&v&&!/^\d{4}$/.test(v.trim()))return'Write the year in four digits, like 2024.';
  return''};
 const show=(f,m)=>{const w=wrap(f.k);w.classList.toggle('bad',!!m);$(f.k+'-e').textContent=m;const c=w.querySelector('#'+f.k)||w.querySelector('input');if(c){c.toggleAttribute('aria-invalid',!!m);m?c.setAttribute('aria-describedby',f.k+'-e'):c.removeAttribute('aria-describedby')}};
-const check=n=>{let first;for(const f of STEPS[n][2]){const m=fault(f);show(f,m);if(m)first??=f}if(first){const w=wrap(first.k);(w.querySelector('#'+first.k)||w.querySelector('input:not([type=radio])')).focus();w.scrollIntoView({block:'center'})}return!first};
+const check=n=>{let first;for(const f of STEPS[n][2]){const m=fault(f);show(f,m);if(m)first??=f}if(first){const w=wrap(first.k);(w.querySelector('#'+first.k)||w.querySelector('input:not([type=radio])')||w.querySelector('input')).focus();w.scrollIntoView({block:'center'})}return!first};
+const mine=i=>!STEPS[i][3]||S.plan===MONTH,next=n=>{while(++n<STEPS.length&&!mine(n));return n},prev=n=>{while(--n>0&&!mine(n));return n};
+const count=()=>{const l=STEPS.map((_,i)=>i).filter(mine),k=l.indexOf(at)+1;$('count').textContent=S.plan?`Step ${k} of ${l.length}`:'First question';$('bar').style.width=(S.plan?k/l.length:.04)*100+'%';document.querySelectorAll('#nav li').forEach((e,i)=>e.hidden=!mine(i))};
 const go=(n,move=true)=>{at=n;document.querySelectorAll('.step').forEach((e,i)=>e.hidden=i!==n);
- $('count').textContent=`Step ${n+1} of ${STEPS.length}`;$('bar').style.width=(n+1)/STEPS.length*100+'%';$('back').hidden=!n;$('next').textContent=n===STEPS.length-1?LAST:'Next';$('msg').textContent='';
+ count();$('back').hidden=!n;$('next').textContent=n===STEPS.length-1?LAST:'Next';$('msg').textContent='';
  document.querySelectorAll('#nav button').forEach((b,i)=>{i===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');b.classList.toggle('ok',i<n)});
  if(move){$('brief').scrollIntoView();document.querySelectorAll('.step h3')[n].focus({preventScroll:true})}keep()};
 // Going forward checks every step on the way, so a must-have answer can't be skipped.
-const reach=n=>{for(let i=at;i<n;i++)if(!check(i)){if(i!==at){go(i);check(i)}return}go(n)};
+const reach=n=>{for(let i=at;i<n;i=next(i))if(!check(i)){if(i!==at){go(i);check(i)}return}go(n)};
 
 const start=()=>{
- if(location.hash==='#monthly'&&!S.plan)S.plan='Monthly package, ₹11,000';
+ if(location.hash==='#monthly')S.plan=MONTH;if(location.hash==='#single')S.plan=ONE;
  $('nav').innerHTML=STEPS.map(([n],i)=>`<li><button type="button" data-go="${i}">${n}${tick}</button></li>`).join('');
  $('steps').innerHTML=STEPS.map(([n,p,fs])=>`<div class="step"><h3 tabindex="-1">${n}</h3><p>${p}</p><div class="grid">${fs.map(field).join('')}</div></div>`).join('');
  sums();ifs();drawCols();go(at,false)};
@@ -292,7 +296,7 @@ $('form').addEventListener('input',e=>{const t=e.target,d=t.dataset;
  else if(d.plat){S.platforms??={};const b=t.closest('.plat').lastElementChild;b.hidden=!t.checked;t.checked?S.platforms[d.plat]=b.firstElementChild.value:delete S.platforms[d.plat]}
  else if(d.handle)S.platforms[d.handle]=t.value;
  const w=t.closest('[data-f]'),f=w&&ALL.find(x=>x.k===w.dataset.f);if(f&&w.classList.contains('bad')&&!fault(f))show(f,'');
- sums();ifs();keep()});
+ sums();ifs();count();keep()});
 const setFile=(k,x)=>{x?files[k]=x:delete files[k];document.querySelector(`[data-name="${k}"]`).textContent=x?x.name:'Choose a file';document.querySelector(`[data-drop="${k}"]`).hidden=!x;if(!x)$(k).value='';if(k==='logo')$('grab').hidden=!x||/pdf$/i.test(x.name)};
 $('form').addEventListener('change',e=>{const k=e.target.dataset.file;if(!k)return;const x=e.target.files[0];if(!x)return;const f=ALL.find(a=>a.k===k);
  const all=x.size+Object.entries(files).reduce((s,[n,y])=>s+(n===k?0:y.size),0);
@@ -303,7 +307,7 @@ $('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(b.id==='addcol'){(S.colours??=[]).push('#7fd0c0');drawCols();keep();$('col-'+(S.colours.length-1)).focus()}
  else if(d.uncol){S.colours.splice(d.uncol,1);drawCols();keep();$('addcol').focus()}
  else if(b.id==='grab')grab();
- else if(b.id==='back')go(at-1)});
+ else if(b.id==='back')go(prev(at))});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||sending)return;const n=+b.dataset.go;n<=at?go(n):reach(n)});
 document.addEventListener('click',e=>document.querySelectorAll('.drop[open]').forEach(d=>d.contains(e.target)||(d.open=false)));
 document.addEventListener('keydown',e=>{const d=e.key==='Escape'&&document.querySelector('.drop[open]');if(d){d.open=false;d.firstElementChild.focus()}});
@@ -317,20 +321,20 @@ const grab=async()=>{const u=URL.createObjectURL(files.logo),im=new Image();im.s
  catch{show(ALL.find(f=>f.k==='colours'),'I couldn’t read colours from this file. Add them by hand.')}
  URL.revokeObjectURL(u)};
 
-const answers=()=>{const a={};for(const f of ALL){if(f.t==='file'){if(S[f.k+'_ai'])a[f.k]=f.ai;continue}if(f.if&&S[f.if[0]]!==f.if[1])continue;
+const answers=()=>{const a={};for(const f of ALL){if(f.month&&S.plan!==MONTH)continue;if(f.t==='file'){if(S[f.k+'_ai'])a[f.k]=f.ai;continue}if(f.if&&S[f.if[0]]!==f.if[1])continue;
  let v=S[f.k];if(f.k==='agree')v='Yes';else if(S[f.k+'_ai'])v=f.ai;else if(f.k==='rivals')v=(v||[]).filter(r=>r[0]||r[1]).map(r=>r.filter(Boolean).join(': ')).join('\n');else if(f.k==='platforms')v=Object.entries(v||{}).map(([n,h])=>h?`${n}: ${h}`:n).join('\n');else if(Array.isArray(v))v=v.join(', ');
  if(v&&String(v).trim())a[f.k]=String(v).trim()}return a};
 const read=x=>new Promise((y,n)=>{const r=new FileReader;r.onload=()=>y(r.result.split(',')[1]||'');r.onerror=n;r.readAsDataURL(x)});
 $('form').addEventListener('submit',async e=>{e.preventDefault();if(sending)return;
- if(at<STEPS.length-1){if(check(at))go(at+1);return}
- for(let i=0;i<STEPS.length;i++)if(!check(i)){if(i!==at){go(i);check(i)}return}
+ if(at<STEPS.length-1){if(check(at))go(next(at));return}
+ for(let i=0;i<STEPS.length;i=next(i))if(!check(i)){if(i!==at){go(i);check(i)}return}
  const mail='<a href="mailto:hello@eyashsharma.com">hello@eyashsharma.com</a>';
  if(!SEND_TO){
   const a=answers(),text=ALL.filter(f=>a[f.k]&&f.k!=='agree').map(f=>`${f.l}: ${a[f.k]}`).join('\n\n'),head='mailto:hello@eyashsharma.com?subject='+encodeURIComponent('Brief from '+S.person.trim())+'&body=';
   const copy=()=>navigator.clipboard.writeText(text).then(()=>true,()=>false),copied=await copy(),full=head+encodeURIComponent(text);
   // long answers don't fit in an email link, so they are pasted instead
   const link=full.length<1900?full:head+encodeURIComponent('Paste your answers here.');
-  $('form').hidden=true;$('nav').hidden=true;$('done').hidden=false;$('month').hidden=!!S.plan&&!/^(Monthly|Not sure)/.test(S.plan);
+  $('form').hidden=true;$('nav').hidden=true;$('done').hidden=false;$('month').hidden=S.plan!==MONTH;
   $('done').firstElementChild.textContent='One last thing: send the email.';
   $('bye').innerHTML=`Your email app should open now. ${copied?'Your answers are copied too, so you can paste them if the email is empty.':''} Attach your logo and other files, then send it to ${mail}.<span class="acts" style="margin-top:20px"><a class="btn full" id="open">Open the email</a><button type="button" class="btn" id="copy">Copy my answers</button><button type="button" class="btn" id="edit">Change my answers</button></span>`;
   $('open').href=link;$('copy').onclick=async()=>$('copy').textContent=await copy()?'Copied':'Copying is blocked here';
@@ -343,7 +347,7 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(sending)retu
   // Sent as plain text because a Google script can't answer the browser's permission check for JSON.
   const r=await fetch(SEND_TO,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:S.id,trap:$('trap').value,answers:answers(),files:up})});
   const j=await r.json();if(!j.ok)throw Error(j.error);
-  const to=S.email.trim(),monthly=!S.plan||/^(Monthly|Not sure)/.test(S.plan);S={};for(const k in files)delete files[k];try{localStorage.removeItem(KEY)}catch{}hot?.snapshot?.(()=>({}));
+  const to=S.email.trim(),monthly=S.plan===MONTH;S={};for(const k in files)delete files[k];try{localStorage.removeItem(KEY)}catch{}hot?.snapshot?.(()=>({}));
   $('month').hidden=!monthly;$('form').hidden=true;$('nav').hidden=true;$('done').hidden=false;$('bye').textContent=`I’ll read it and write to you at ${to}.`;$('brief').scrollIntoView();$('done').firstElementChild.focus({preventScroll:true})
  }catch(x){$('msg').innerHTML=x.message==='full'?`The form has taken all it can today. Please try tomorrow, or write to ${mail}.`:`Your brief didn’t go through. Your answers are still here, so please try again, or write to ${mail}.`;$('next').textContent=LAST}
  sending=false;$('next').disabled=$('back').disabled=false});
