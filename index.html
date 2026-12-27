@@ -85,6 +85,10 @@ pre{margin-top:18px;font:14px/1.75 var(--mono);color:var(--soft);white-space:pre
 pre b{font-weight:500;color:var(--ink)}pre em{font-style:normal;color:var(--mint)}
 .pic{overflow:hidden}.pic canvas{height:clamp(230px,25vw,320px)}
 .pic small{position:absolute;right:16px;bottom:12px;font-size:13px;color:var(--soft)}
+.strip{display:flex;gap:12px;align-items:center;justify-content:center;min-height:240px}
+.strip b{height:190px;aspect-ratio:9/16;border:1px solid var(--rule);background:linear-gradient(var(--mint),var(--mint)) 0 100%/0 2px no-repeat;animation:play 6s linear infinite}
+.strip b:nth-child(2){animation-delay:2s}.strip b:nth-child(3){animation-delay:4s}
+@keyframes play{0%{border-color:var(--ink);background-size:0 2px}33%{border-color:var(--ink);background-size:100% 2px}34%,100%{border-color:var(--rule);background-size:0 2px}}
 .me h2{font-size:clamp(30px,3.9vw,54px)}
 .me p{font-size:18px}
 .now li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--rule);list-style:none}
@@ -113,7 +117,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 <body>
 <header class="top"><nav class="frame" aria-label="Main">
 <a class="mark" href="#home" aria-label="eyashsharma, home"><svg viewBox="-66 -66 132 132" aria-hidden="true"><path class="one" d="M-30 0H30A30 30 0 1 0 0 30C28 30 58 26 58 0A58 58 0 1 0 34 47"/></svg><span aria-hidden="true">yashsharma</span></a>
-<a href="#work">Work</a><a href="#about" class="hide">About</a><a href="#contact">Contact</a>
+<a href="#work">Work</a><a href="/reels/">AI reels</a><a href="#about" class="hide">About</a><a href="#contact">Contact</a>
 </nav></header>
 <main class="frame" id="home">
 <section class="row plus"><i></i>
@@ -143,6 +147,10 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 <section class="row plus"><i></i>
   <div class="cell c6 pic"><h2 class="name">Aura Studio</h2><p>Describe a thing and it gets made in 3D, with Claude Code and Blender.</p><span class="tag">In the making</span><canvas id="solid" role="img" aria-label="A slowly turning wireframe solid"></canvas></div>
   <div class="cell c6 pic"><h2 class="name">Aura Trade</h2><p>Crypto charts, heatmaps and strategy testing in one place.</p><span class="tag">Coming soon</span><canvas id="chart" role="img" aria-label="A moving candle chart with sample data"></canvas><small>Sample chart</small></div>
+</section>
+<section class="row plus" id="reels"><i></i>
+  <div class="cell c8"><h2 class="name">AI reels</h2><p>I make reels with AI and run social media for brands, with automations I build myself.</p><a class="btn full" href="/reels/" style="margin-top:26px">See how it works</a></div>
+  <div class="cell c4 strip" aria-hidden="true"><b></b><b></b><b></b></div>
 </section>
 <div class="row plus"><i></i><div class="c12 hatch"></div></div>
 <section class="row plus" id="about"><i></i>
