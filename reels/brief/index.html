@@ -154,11 +154,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
       <div class="go"><button type="button" class="btn" id="back">Back</button><button type="submit" class="btn full" id="next">Next</button><p id="saved">Your answers are kept on this device until you send them. If you leave, choose your files again.</p></div>
       <div id="msg" role="alert"></div>
     </form>
-    <div id="done" hidden><h3 tabindex="-1">Your brief is with me.</h3><p id="bye"></p><div id="month" hidden><h3>Your month of content</h3><p>7 reels and 8 posts. Day 1 is the day your package starts. Timings can change based on your page insights.</p><ol id="days"></ol></div></div>
+    <div id="done" hidden><h3 tabindex="-1">Your brief is with me.</h3><p id="bye"></p><p>Need to tell me something? <a href="https://wa.me/919303375287" style="text-decoration:underline">Message me on +91 93033 75287</a>.</p><div id="month" hidden><h3>Your month of content</h3><p>7 reels and 8 posts. Timings can change based on your page insights.</p><ol id="days"></ol></div></div>
     <noscript><p>This form needs JavaScript. You can write to hello@eyashsharma.com instead.</p></noscript>
   </div>
 </section>
-<footer><span>Yash Sharma, @eyashsharma</span><a href="mailto:hello@eyashsharma.com">hello@eyashsharma.com</a></footer>
+<footer><span>Yash Sharma, @eyashsharma</span><a href="https://wa.me/919303375287">Message +91 93033 75287</a><a href="mailto:hello@eyashsharma.com">hello@eyashsharma.com</a></footer>
 </main>
 <script>
 {
@@ -176,7 +176,8 @@ const STEPS=[
 ['What you need','Choose one. The next steps depend on it.',[
  {k:'plan',l:'What should I do for you?',t:'cards',need:1,o:[[MONTH,'Run my whole page','₹11,000 for a month','You give me the page and forget about it. I plan, script, shoot, edit and post everything.'],[ONE,'Make a reel or post','From ₹500','You run your page yourself. I make only what you order.']]},
  {k:'kind',l:'Which one?',t:'pick',need:1,if:['plan',ONE],o:['Single reel, ₹1,500','Urgent reel in 24 hours, ₹2,200','Same-day reel in 6 hours, ₹3,000','Single post, ₹500','Urgent post, same day, ₹800'],h:'Urgent work is taken only if a slot is free.'},
- {k:'idea',l:'What should it be about?',t:'area',need:1,if:['plan',ONE]}]],
+ {k:'idea',l:'What should it be about?',t:'area',need:1,if:['plan',ONE]},
+ {k:'start',l:'When should I start?',t:'day',need:1}]],
 ['Business','The basics, so I know who I’m working for.',[
  {k:'person',l:'Your name',t:'text',half:1,need:1,auto:'name'},
  {k:'email',l:'Business email',t:'text',type:'email',half:1,need:1,auto:'email'},
@@ -227,6 +228,12 @@ const STEPS=[
  {k:'extra',l:'Anything else I should know?',t:'area'},
  {k:'agree',t:'agree',need:1,l:'Yash Sharma can store these details and files privately to plan and make my content. I can ask for them to be deleted at hello@eyashsharma.com.'}]]
 ];
+// Days a single order takes, counted from the start date. A post has no fixed time.
+const TAKES={'Single reel':3,'Urgent reel':1,'Same-day reel':0,'Urgent post':0};
+const iso=n=>{const d=new Date;d.setDate(d.getDate()+n);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const plus=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d+n)},say=(d,o={day:'numeric',month:'long',year:'numeric'})=>d.toLocaleDateString('en-GB',o);
+const when=()=>{const s=S.start;if(!/^\d{4}-\d\d-\d\d$/.test(s||''))return'';if(S.plan===MONTH)return`I run your page from ${say(plus(s,0))} to ${say(plus(s,29))}.`;
+ if(S.plan!==ONE||!S.kind)return'';const n=TAKES[S.kind.split(/ in |,/)[0]];return n===undefined?'I’ll confirm the delivery date with you.':n?`Ready by ${say(plus(s,n))}.`:`Ready the same day, ${say(plus(s,0))}.`};
 const ALL=STEPS.flatMap(s=>s[2].map(f=>Object.assign(f,{month:s[3]}))),KEY='reels-brief',files={};
 let S={},at=0,sending=false;
 const hot=self.claude?.hot;
@@ -239,6 +246,7 @@ const body={
 text:f=>`<input id="${f.k}" data-k="${f.k}" type="${f.type||'text'}" maxlength="300" value="${esc(S[f.k]||'')}"${f.auto?` autocomplete="${f.auto}"`:''}${f.mode?` inputmode="${f.mode}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''}>`,
 area:f=>`<textarea id="${f.k}" data-k="${f.k}" maxlength="4000">${esc(S[f.k]||'')}</textarea>`,
 pick:f=>`<select id="${f.k}" data-k="${f.k}"><option value="">Choose one</option>${f.o.map(o=>`<option${S[f.k]===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`,
+day:f=>`<input id="${f.k}" data-k="${f.k}" type="date" min="${iso(0)}" max="${iso(180)}" value="${esc(S[f.k]||'')}"><span class="hint" id="when"></span>`,
 cards:f=>`<div class="cards">${f.o.map(([v,t,p,d],i)=>`<label><input type="radio" name="${f.k}" id="${f.k}-${i}" data-k="${f.k}" value="${esc(v)}"${S[f.k]===v?' checked':''}><b>${esc(t)}</b><strong>${esc(p)}</strong><span>${esc(d)}</span></label>`).join('')}</div>`,
 chips:f=>`<div class="chips">${f.o.map((o,i)=>box(f,o,i,(S[f.k]||[]).includes(o))).join('')}</div>`,
 many:f=>`<details class="drop"><summary aria-label="${esc(f.l)}"><span data-sum="${f.k}"></span></summary><div>${f.o.map((o,i)=>box(f,o,i,(S[f.k]||[]).includes(o))).join('')}</div></details>`,
@@ -249,7 +257,7 @@ plats:f=>f.o.map((o,i)=>{const on=S.platforms&&o in S.platforms;return`<div clas
 };
 const field=f=>{
  if(f.t==='agree')return`<div class="f" data-f="agree"><label class="agree"><input type="checkbox" id="agree"><span>${esc(f.l)}</span></label><span class="err" id="agree-e"></span></div>`;
- const one=['text','area','pick'].includes(f.t),lab=esc(f.l)+(f.need?'':'<small>Optional</small>'),tag=one&&!f.ai?'div':'fieldset',ai=S[f.k+'_ai'];
+ const one=['text','area','pick','day'].includes(f.t),lab=esc(f.l)+(f.need?'':'<small>Optional</small>'),tag=one&&!f.ai?'div':'fieldset',ai=S[f.k+'_ai'];
  return`<${tag} class="f${f.half?' half':''}${f.t==='chips'?' say':''}" data-f="${f.k}">${tag==='div'?`<label class="lab" for="${f.k}">${lab}</label>`:`<legend class="lab">${lab}</legend>`}`+
  (f.ai?`<div class="seg"><label><input type="radio" name="${f.k}_ai" id="${f.k}-have" data-ai="${f.k}" value=""${ai?'':' checked'}>I have it</label><label><input type="radio" name="${f.k}_ai" id="${f.k}-make" data-ai="${f.k}" value="1"${ai?' checked':''}>${esc(f.ai)}</label></div><div data-have="${f.k}"${ai?' hidden':''}>${body[f.t](f).replace('<input id',`<input aria-label="${esc(f.l)}" id`)}</div><p class="note" data-make="${f.k}"${ai?'':' hidden'}>I’ll send you a few options based on your answers.</p>`:body[f.t](f))+
  (f.h?`<span class="hint">${esc(f.h)}</span>`:'')+`<span class="err" id="${f.k}-e"></span></${tag}>`};
@@ -257,13 +265,14 @@ const field=f=>{
 const tick='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const wrap=k=>document.querySelector(`[data-f="${k}"]`);
 const sums=()=>document.querySelectorAll('[data-sum]').forEach(e=>{const v=S[e.dataset.sum]||[];e.textContent=v.length?v.join(', '):'Choose any'});
-const ifs=()=>ALL.forEach(f=>{if(f.if)wrap(f.k).hidden=S[f.if[0]]!==f.if[1]});
+const ifs=()=>{const w=when();$('when').textContent=w&&w+' The dates hold if your payment reaches me by the start date.';ALL.forEach(f=>{if(f.if)wrap(f.k).hidden=S[f.if[0]]!==f.if[1]})};
 const drawCols=()=>{const v=S.colours||[];$('cols').innerHTML=v.map((c,i)=>`<span class="sw"><input type="color" id="col-${i}" data-col="${i}" value="${esc(c)}" aria-label="Colour ${i+1}"><code>${esc(c)}</code><button type="button" data-uncol="${i}" aria-label="Remove colour ${i+1}">×</button></span>`).join('')+(v.length<6?'<button type="button" class="link" id="addcol">Add a colour</button>':'')};
 const fault=f=>{
+ if(f.t==='day'&&S[f.k]&&(S[f.k]<iso(0)||S[f.k]>iso(180)))return'Choose a date from today to six months from now.';
  if(f.if&&S[f.if[0]]!==f.if[1])return'';
  const v=S[f.k];
  if(f.k==='agree')return $('agree').checked?'':'Please tick this so I can keep your brief.';
- if(f.need&&!S[f.k+'_ai']&&!(Array.isArray(v)?v.length:String(v||'').trim()))return f.t==='chips'?'Choose at least one.':f.t==='pick'||f.t==='cards'?'Choose one.':f.ai?'Write the name, or choose the AI option.':'Please fill this in.';
+ if(f.need&&!S[f.k+'_ai']&&!(Array.isArray(v)?v.length:String(v||'').trim()))return f.t==='day'?'Choose a date.':f.t==='chips'?'Choose at least one.':f.t==='pick'||f.t==='cards'?'Choose one.':f.ai?'Write the name, or choose the AI option.':'Please fill this in.';
  if(f.k==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()))return'This email doesn’t look right.';
  if(f.k==='phone'&&v.replace(/\D/g,'').length<8)return'This number looks too short.';
  if(f.k==='year'&&v&&!/^\d{4}$/.test(v.trim()))return'Write the year in four digits, like 2024.';
@@ -334,13 +343,13 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(sending)retu
   // Sent as plain text because a Google script can't answer the browser's permission check for JSON.
   const r=await fetch(SEND_TO,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:S.id,trap:$('trap').value,answers:answers(),files:up})});
   const j=await r.json();if(!j.ok)throw Error(j.error);
-  const to=S.email.trim(),monthly=S.plan===MONTH;S={};for(const k in files)delete files[k];try{localStorage.removeItem(KEY)}catch{}hot?.snapshot?.(()=>({}));
-  $('month').hidden=!monthly;$('form').hidden=true;$('nav').hidden=true;$('done').hidden=false;$('bye').textContent=`I’ll read it and write to you at ${to}.`;$('brief').scrollIntoView();$('done').firstElementChild.focus({preventScroll:true})
+  const to=S.email.trim(),monthly=S.plan===MONTH,span=when(),start=S.start;if(monthly)drawDays(start);S={};for(const k in files)delete files[k];try{localStorage.removeItem(KEY)}catch{}hot?.snapshot?.(()=>({}));
+  $('month').hidden=!monthly;$('form').hidden=true;$('nav').hidden=true;$('done').hidden=false;$('bye').textContent=`${span} ${j.mailed?`I’ve sent the details to ${to}. If you don’t see the email, look in spam.`:`I’ll write to you at ${to}.`}`;$('brief').scrollIntoView();$('done').firstElementChild.focus({preventScroll:true})
  }catch(x){$('msg').innerHTML=x.message==='full'?`The form has taken all it can today. Please try tomorrow, or write to ${mail}.`:`Your brief didn’t go through. Your answers are still here, so please try again, or write to ${mail}.`;$('next').textContent='Send brief'}
  sending=false;$('next').disabled=$('back').disabled=false});
 
 // The month: every second day has a post or a reel, in turns.
-$('days').innerHTML=Array.from({length:15},(_,i)=>{const reel=i%2;return`<li style="--n:${i}" class="${reel?'reel':'post'}"><span>Day ${i*2+1}</span><b>${reel?'Reel':'Post'}</b><small>${reel?'7 PM':'1 PM'}</small></li>`}).join('');
+const drawDays=start=>$('days').innerHTML=Array.from({length:15},(_,i)=>{const reel=i%2;return`<li style="--n:${i}" class="${reel?'reel':'post'}"><span>${say(plus(start,i*2),{weekday:'short',day:'numeric',month:'short'})}</span><b>${reel?'Reel':'Post'}</b><small>${reel?'7 PM':'1 PM'}</small></li>`}).join('');
 
 document.querySelectorAll('.plus>i').forEach(e=>e.style.cssText='position:absolute;right:0;bottom:0');
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;for(const c of document.querySelectorAll('.cell')){const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}},{passive:true});
