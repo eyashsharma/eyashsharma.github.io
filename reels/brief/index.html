@@ -130,10 +130,10 @@ const MB=1048576,EACH=8,TOTAL=20;
 // t: text, area, pick (dropdown), chips (checkboxes), many (dropdown with checkboxes), file, cols, rivals, plats
 // ai: the person can choose "suggest with AI" instead. half: takes half the width. need: must be filled.
 // A step that ends in 1 is only for people who hand over their page. A single reel needs four short steps.
-const MONTH='Run my page for a month, ₹11,000',ONE='A single reel or post';
+const MONTH='Run my page for a month, ₹14,500',ONE='A single reel or post';
 const STEPS=[
 ['What you need','Choose one. The next steps depend on it.',[
- {k:'plan',l:'What should I do for you?',t:'cards',need:1,o:[[MONTH,'Run my whole page','₹11,000 for a month','You give me the page and forget about it. I plan, script, shoot, edit and post everything.'],[ONE,'Make a reel or post','From ₹500','You run your page yourself. I make only what you order.']]},
+ {k:'plan',l:'What should I do for you?',t:'cards',need:1,o:[[MONTH,'Run my whole page','₹14,500 for a month','You give me the page and forget about it. I plan, script, shoot, edit and post everything.'],[ONE,'Make a reel or post','From ₹500','You run your page yourself. I make only what you order.']]},
  {k:'kind',l:'Which one?',t:'pick',need:1,if:['plan',ONE],o:['Single reel, ₹1,500','Urgent reel in 24 hours, ₹2,200','Same-day reel in 6 hours, ₹3,000','Single post, ₹500','Urgent post, same day, ₹800'],h:'Urgent work is taken only if a slot is free.'},
  {k:'idea',l:'What should it be about?',t:'area',need:1,if:['plan',ONE]},
  {k:'start',l:'When should I start?',t:'day',need:1}]],
@@ -248,6 +248,7 @@ const go=(n,move=true)=>{at=n;document.querySelectorAll('.step').forEach((e,i)=>
 const reach=n=>{for(let i=at;i<n;i=next(i))if(!check(i)){if(i!==at){go(i);check(i)}return}go(n)};
 
 const start=()=>{
+ if(/^Run my page/.test(S.plan))S.plan=MONTH; // a saved draft can hold an older price
  if(location.hash==='#monthly')S.plan=MONTH;if(location.hash==='#single')S.plan=ONE;
  $('nav').innerHTML=STEPS.map(([n],i)=>`<li><button type="button" data-go="${i}">${n}${tick}</button></li>`).join('');
  $('steps').innerHTML=STEPS.map(([n,p,fs])=>`<div class="step"><h3 tabindex="-1">${n}</h3><p>${p}</p><div class="grid">${fs.map(field).join('')}</div></div>`).join('');
