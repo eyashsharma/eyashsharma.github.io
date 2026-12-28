@@ -1,0 +1,53 @@
+.hero{position:relative;overflow:hidden;min-height:min(calc(100svh - 61px),900px);display:flex}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .frame{position:relative;pointer-events:none;padding-top:clamp(36px,8svh,96px)}
+.hero .acts{pointer-events:auto;margin-top:32px}
+.say{width:min(100%,590px)}
+.say h1{font-size:clamp(42px,5.4vw,78px)}
+.say p{max-width:34ch;margin-top:22px;font-size:clamp(18px,1.5vw,21px);color:var(--soft)}
+.links{padding-top:20px;padding-bottom:clamp(40px,5vw,72px)}
+.links a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:68px;padding-block:14px;font-weight:500;transition:background-color .18s,color .18s}
+.links a:hover{background-color:var(--hit);color:var(--on)}
+.links svg{width:14px;height:14px;transition:transform .2s}
+.links a:hover svg{transform:translate(3px,-3px)}
+.name{font-size:clamp(32px,3.6vw,50px)}
+.tag{display:inline-block;margin-top:18px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);font-size:15px}
+.tag.on{background:var(--hit);border-color:var(--hit);color:var(--on)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;padding:10px 10px 10px clamp(20px,2.4vw,32px)}
+.app>div:first-child{display:flex;flex-direction:column;align-items:flex-start;padding-block:clamp(12px,1.6vw,22px)}
+.app p{margin-top:12px;color:var(--soft)}
+.app .btn{margin-top:auto}
+.shots{position:relative;min-height:470px;border-radius:14px;overflow:hidden;background-color:var(--night);background-image:var(--dot)}
+.shots img{position:absolute;width:52%;max-width:210px;height:auto;border:1px solid #4a4a48;border-radius:22px;background:#000}
+.shots img:first-child{left:6%;top:96px}.shots img:last-child{right:6%;top:32px}
+.stack{display:grid;grid-template-rows:1fr 1fr;gap:16px}
+.stack canvas{height:140px;margin-top:18px}
+canvas{width:100%}
+pre{margin-top:16px;font:15px/1.7 ui-monospace,Consolas,monospace;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+pre b{font-weight:500;color:var(--ink)}pre em{font-style:normal;color:var(--mark)}
+.pic{padding:10px}
+.pic>div:last-child{padding:22px clamp(10px,1.4vw,22px) 18px}
+.pic p{margin-top:12px;max-width:44ch;color:var(--soft)}
+.screen{position:relative;padding:14px;border-radius:14px;background:var(--night);--off:#242424}
+.screen canvas{height:clamp(220px,23vw,300px)}
+.screen small{position:absolute;left:14px;top:12px;padding:2px 8px;border-radius:6px;background:var(--night);color:var(--soft);font-size:14px}
+.reels{align-items:center}
+.reels p{margin-top:18px;max-width:40ch;font-size:19px;color:var(--soft)}
+.reels .btn{margin-top:30px}
+.reels canvas{height:clamp(280px,32vw,400px);--off:#342dff}
+.me p{margin-top:20px;font-size:19px;max-width:42ch;color:var(--soft)}
+.now li{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--rule);list-style:none}
+.now li:last-child{border:0;padding-bottom:0}.now span{color:var(--soft)}
+.now ul{margin-top:10px}
+.kit .cell{min-height:92px;display:flex;align-items:center;font-size:clamp(17px,1.5vw,20px);font-weight:500}
+.mail{padding-bottom:0}
+.mail h2{font-size:clamp(23px,6vw,82px)}
+.mail a:hover{color:var(--mark)}
+.mail canvas{height:200px;margin-top:clamp(28px,4vw,56px);--off:#202020}
+#clock{font-variant-numeric:tabular-nums}
+@media(max-width:860px){
+.hero{min-height:0}.hero .frame{padding-bottom:calc(100vw + 20px)}
+.say{width:100%}
+#links,.kit{gap:10px}.me{margin-bottom:20px}.reels .c5{margin-top:20px}
+}
+@media(max-width:520px){.app{grid-template-columns:minmax(0,1fr);padding:20px 10px 10px}.app>div:first-child{padding:0 10px}.app .btn{margin-top:22px}.shots{min-height:400px}}
