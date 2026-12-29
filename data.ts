@@ -11,18 +11,18 @@ export const contact = {
   ],
 };
 
-// Prices in rupees, only the number: 14500, not ₹14,500.
+// Prices in rupees, only the number: 15000, not ₹15,000.
 export const prices = {
-  month: 14500, // I run your page for a month
-  reel: 1500,
-  urgentReel: 2200,
-  sameDayReel: 3000,
-  post: 500,
-  urgentPost: 800,
+  month: 15000, // I run your page for a month
+  reel: 1700,
+  urgentReel: 2400,
+  sameDayReel: 3200,
+  post: 600,
+  urgentPost: 900,
   story: 200,
   aiVideo: 2000, // shown as "From ₹2,000"
   extraChange: 200,
-  extraShoot: 500,
+  extraShoot: 800,
 };
 
 export const monthIncludes = [
